@@ -17,10 +17,10 @@ rl = d.get("rate_limits") or {}
 five_h = (rl.get("five_hour") or {}).get("used_percentage")
 five_h_reset = (rl.get("five_hour") or {}).get("resets_at")
 seven_d = (rl.get("seven_day") or {}).get("used_percentage")
-sys.stdout.write("\t".join([cwd, model, "" if pct is None else str(pct), effort, "" if five_h is None else str(five_h), "" if five_h_reset is None else str(int(five_h_reset)), "" if seven_d is None else str(seven_d)]))
+sys.stdout.write("\x1f".join([cwd, model, "" if pct is None else str(pct), effort, "" if five_h is None else str(five_h), "" if five_h_reset is None else str(int(five_h_reset)), "" if seven_d is None else str(seven_d)]))
 ')
 
-IFS=$'\t' read -r cwd model used_pct effort five_h_pct five_h_reset seven_d_pct <<< "$parsed"
+IFS=$'\x1f' read -r cwd model used_pct effort five_h_pct five_h_reset seven_d_pct <<< "$parsed"
 
 folder=$(basename "$cwd")
 
@@ -30,6 +30,8 @@ branch=$(git --git-dir="$cwd/.git" --work-tree="$cwd" symbolic-ref --short HEAD 
 build_bar() {
   local pct=$1
   local width=10
+  (( pct < 0 )) && pct=0
+  (( pct > 100 )) && pct=100
   local filled=$(( pct * width / 100 ))
   local empty=$(( width - filled ))
   local bar=""
