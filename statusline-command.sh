@@ -2,7 +2,8 @@
 # Claude Code status line: folder, git branch, model, context percentage with progress bar
 input=$(cat)
 
-# Parse JSON with python3 (jq isn't installed). Fields are tab-separated.
+# Parse JSON with python3 (jq isn't installed). Fields are separated by \x1f, not a tab:
+# bash merges consecutive tabs, so an empty field would shift the following ones.
 parsed=$(printf '%s' "$input" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
@@ -17,10 +18,11 @@ rl = d.get("rate_limits") or {}
 five_h = (rl.get("five_hour") or {}).get("used_percentage")
 five_h_reset = (rl.get("five_hour") or {}).get("resets_at")
 seven_d = (rl.get("seven_day") or {}).get("used_percentage")
-sys.stdout.write("\t".join([cwd, model, "" if pct is None else str(pct), effort, "" if five_h is None else str(five_h), "" if five_h_reset is None else str(int(five_h_reset)), "" if seven_d is None else str(seven_d)]))
+cost = (d.get("cost") or {}).get("total_cost_usd")
+sys.stdout.write("\x1f".join([cwd, model, "" if pct is None else str(pct), effort, "" if five_h is None else str(five_h), "" if five_h_reset is None else str(int(five_h_reset)), "" if seven_d is None else str(seven_d), "" if cost is None else "%.2f" % cost]))
 ')
 
-IFS=$'\t' read -r cwd model used_pct effort five_h_pct five_h_reset seven_d_pct <<< "$parsed"
+IFS=$'\x1f' read -r cwd model used_pct effort five_h_pct five_h_reset seven_d_pct cost_usd <<< "$parsed"
 
 folder=$(basename "$cwd")
 
@@ -66,6 +68,8 @@ if [ -n "$used_pct" ]; then
   fi
   parts+=("${ctx_color}ctx [${bar}] ${pct_int}%${ctx_reset}")
 fi
+# Session cost at API rates (what it would have cost without a subscription). Dimmed: secondary info.
+[ -n "$cost_usd" ] && parts+=("\033[2m(\$${cost_usd})\033[0m")
 if [ -n "$five_h_pct" ]; then
   five_int=$(printf "%.0f" "$five_h_pct")
   bar=$(build_bar "$five_int")

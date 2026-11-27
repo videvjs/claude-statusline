@@ -16,7 +16,7 @@ That's it. Restart Claude Code.
 
 ## What it shows
 
-`/project-name | (main) | claude-opus-4-6 | ctx [████████░░] 78% | 5h [███░░░░░░░] 28% Reset in 1h42m`
+`/project-name | (main) | claude-opus-4-6 | ctx [████████░░] 78% | ($1.23) | 5h [███░░░░░░░] 28% Reset in 1h42m`
 
 | Segment | Description |
 |---|---|
@@ -24,6 +24,7 @@ That's it. Restart Claude Code.
 | `(branch)` | Git branch or short commit hash |
 | Model | Active model name + effort level if set |
 | `ctx` | Context window usage (blue → yellow → red) |
+| `($)` | Session cost at API rates, dimmed (what it would cost without a subscription) |
 | `5h` | 5-hour rate limit with countdown to reset |
 | `7d` | 7-day rate limit (only shown above 30%) |
 
